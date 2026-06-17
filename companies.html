@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+  <meta charset="UTF-8" />
+  <script src="js/theme.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CampusConnect – Companies</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="css/theme.css" />
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="stylesheet" href="css/sidebar.css" />
+  <link rel="stylesheet" href="css/navbar.css" />
+  <link rel="stylesheet" href="css/filters.css" />
+
+  <style>
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .page-header h2 {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .page-header span {
+      font-size: 13px;
+      color: #aaa;
+      margin-left: 10px;
+    }
+
+    .btn-add {
+      background: #4ade80;
+      color: #000;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-add:hover {
+      background: #22c55e;
+    }
+
+    .company-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .company-card {
+      background: #111;
+      border: 1px solid #1a1a1a;
+      border-radius: 16px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: border 0.2s;
+      cursor: pointer;
+    }
+
+    .company-card:hover {
+      border-color: #4ade80;
+    }
+
+    .company-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .company-icon {
+      width: 48px;
+      height: 48px;
+      background: #0e2d1e;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      color: #4ade80;
+    }
+
+    .company-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .company-actions i {
+      color: #aaa;
+      cursor: pointer;
+      font-size: 16px;
+      padding: 6px;
+      border-radius: 8px;
+      background: #1a1a1a;
+      transition: all 0.2s;
+    }
+
+    .company-actions i:hover {
+      color: #fff;
+      background: #2a2a2a;
+    }
+
+    .company-actions .del-btn:hover {
+      color: #f87171;
+    }
+
+    .company-name {
+      font-size: 18px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .company-role {
+      color: #4ade80;
+      font-size: 13px;
+    }
+
+    .company-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .meta-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: #aaa;
+      font-size: 12px;
+    }
+
+    .meta-item i {
+      color: #4ade80;
+    }
+
+    .company-skills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .skill-tag {
+      background: rgba(74, 222, 128, 0.1);
+      color: #4ade80;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      border: 1px solid rgba(74, 222, 128, 0.2);
+    }
+
+    .match-btn {
+      background: #0e2d1e;
+      color: #4ade80;
+      border: 1px solid #4ade80;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      width: 100%;
+      transition: all 0.2s;
+    }
+
+    .match-btn:hover {
+      background: #4ade80;
+      color: #000;
+    }
+
+    /* Apply button — student ke liye */
+    .apply-btn {
+      background: #0e2d1e;
+      color: #d50965;
+      border: 1px solid #4ade80;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      width: 100%;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .apply-btn:hover {
+      background: #e65609;
+      color: #000;
+    }
+
+    .no-results {
+      text-align: center;
+      color: #aaa;
+      font-size: 16px;
+      padding: 40px;
+      display: none;
+      grid-column: span 3;
+    }
+
+    /* Modal */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal {
+      background: #111;
+      border: 1px solid #1a1a1a;
+      border-radius: 16px;
+      width: 600px;
+      max-width: 90%;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 24px;
+      border-bottom: 1px solid #1a1a1a;
+    }
+
+    .modal-header h2 {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .modal-header i {
+      color: #aaa;
+      cursor: pointer;
+      font-size: 18px;
+    }
+
+    .modal-body {
+      padding: 24px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group.full-width {
+      grid-column: span 2;
+    }
+
+    .form-group label {
+      font-size: 13px;
+      color: #aaa;
+    }
+
+    .form-group input,
+    .form-group select {
+      background: #1a1a1a;
+      border: 1px solid #2a2a2a;
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 14px;
+      outline: none;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+      border-color: #4ade80;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+      padding: 16px 24px;
+      border-top: 1px solid #1a1a1a;
+    }
+
+    .btn-reset {
+      background: transparent;
+      border: 1px solid #333;
+      color: #aaa;
+      padding: 10px 20px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .btn-save {
+      background: #4ade80;
+      border: none;
+      color: #000;
+      padding: 10px 20px;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Match Modal */
+    .match-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .match-card {
+      background: #1a1a1a;
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .match-card img {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .match-card h4 {
+      font-size: 14px;
+      font-weight: 600;
+      color: #fff;
+    }
+
+    .match-card p {
+      font-size: 12px;
+      color: #4ade80;
+    }
+
+    /* Send Message to All button */
+    .send-all-btn {
+      background: #4ade80;
+      color: #000;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 16px;
+      width: 100%;
+      justify-content: center;
+      transition: background 0.2s;
+    }
+
+    .send-all-btn:hover {
+      background: #22c55e;
+    }
+
+    .no-match {
+      text-align: center;
+      color: #aaa;
+      padding: 24px;
+    }
+
+    @media (max-width: 768px) {
+      .company-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .match-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .form-group.full-width {
+        grid-column: span 1;
+      }
+    }
+
+    .profile {
+      position: absolute;
+      bottom: 20px;
+      left: 16px;
+      right: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      background-color: var(--input-bg);
+      border-radius: 10px;
+    }
+
+    .profile img {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .profile p {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .profile span {
+      font-size: 11px;
+      color: var(--subtext);
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app-wrapper">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="logo">
+        <i class="fa-solid fa-cube"></i>
+        <span>CampusConnect</span>
+        <button class="close-btn" id="closeBtn">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <ul>
+        <li><a href="index.html"><i class="fa-solid fa-house"></i> Dashboard</a></li>
+        <li><a href="students.html"><i class="fa-solid fa-users"></i> Students</a></li>
+        <li><a href="messages.html"><i class="fa-regular fa-comment-dots"></i> Messages</a></li>
+        <li><a class="active" href="companies.html"><i class="fa-solid fa-building"></i> Companies</a></li>
+        <li><a href="analytics.html"><i class="fa-solid fa-chart-column"></i> Analytics</a></li>
+        <li><a href="settings.html"><i class="fa-solid fa-gear"></i> Settings</a></li>
+      </ul>
+      <div class="profile">
+        <img src="./assets/images/user.avif" alt="officer" />
+        <div>
+          <p id="sidebarName">User</p>
+          <span id="sidebarRole">Role</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-content">
+
+      <!-- NAVBAR -->
+      <nav class="navbar">
+        <button style="background:none;border:none;">
+          <div class="hamburger" id="humburgerBtn">
+            <i class="fa-solid fa-bars"></i>
+          </div>
+        </button>
+        <div class="search-bar">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="text" placeholder="Search companies, roles, skills..." id="searchInput" />
+        </div>
+        <div class="nav-icons">
+          <a href="messages.html" <i class="fa-regular fa-bell"></i></a>
+          <a href="settings.html" <i class="fa-regular fa-sun"></i></a>
+          <i class="fa-solid fa-right-from-bracket" id="logoutBtn" title="Logout" style="cursor:pointer"></i>
+        </div>
+
+      </nav>
+
+      <!-- PAGE CONTENT -->
+      <div class="page-content">
+        <div class="page-header">
+          <h2>Companies <span id="companyCount"></span></h2>
+          <button class="btn-add" id="btnAddCompany">
+            <i class="fa-solid fa-plus"></i> Add Company
+          </button>
+        </div>
+
+        <div class="company-grid" id="companyGrid"></div>
+        <div class="no-results" id="noResults">
+          <i class="fa-solid fa-building-circle-xmark" style="font-size:40px;margin-bottom:12px;"></i>
+          <p>No companies found!</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADD COMPANY MODAL -->
+    <div class="modal-overlay" id="addModal">
+      <div class="modal">
+        <div class="modal-header">
+          <h2>Add Company</h2>
+          <i class="fa-solid fa-xmark" id="closeAddModal"></i>
+        </div>
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Company Name</label>
+              <input type="text" id="cname" placeholder="TCS, Infosys..." />
+            </div>
+            <div class="form-group">
+              <label>Role</label>
+              <input type="text" id="crole" placeholder="Frontend Developer" />
+            </div>
+            <div class="form-group">
+              <label>Package (LPA)</label>
+              <input type="text" id="cpackage" placeholder="5-8 LPA" />
+            </div>
+            <div class="form-group">
+              <label>Hiring Count</label>
+              <input type="number" id="chiring" placeholder="10" />
+            </div>
+            <div class="form-group">
+              <label>Location</label>
+              <input type="text" id="clocation" placeholder="Pune, Maharashtra" />
+            </div>
+            <div class="form-group">
+              <label>Deadline</label>
+              <input type="date" id="cdeadline" />
+            </div>
+            <div class="form-group full-width">
+              <label>Required Skills (comma separated)</label>
+              <input type="text" id="cskills" placeholder="HTML, CSS, React" />
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-reset" id="resetCompany">Reset</button>
+          <button class="btn-save" id="saveCompany">Save Company</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- EDIT COMPANY MODAL -->
+    <div class="modal-overlay" id="editModal">
+      <div class="modal">
+        <div class="modal-header">
+          <h2>Edit Company</h2>
+          <i class="fa-solid fa-xmark" id="closeEditModal"></i>
+        </div>
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Company Name</label>
+              <input type="text" id="ename" />
+            </div>
+            <div class="form-group">
+              <label>Role</label>
+              <input type="text" id="erole" />
+            </div>
+            <div class="form-group">
+              <label>Package (LPA)</label>
+              <input type="text" id="epackage" />
+            </div>
+            <div class="form-group">
+              <label>Hiring Count</label>
+              <input type="number" id="ehiring" />
+            </div>
+            <div class="form-group">
+              <label>Location</label>
+              <input type="text" id="elocation" />
+            </div>
+            <div class="form-group">
+              <label>Deadline</label>
+              <input type="date" id="edeadline" />
+            </div>
+            <div class="form-group full-width">
+              <label>Required Skills</label>
+              <input type="text" id="eskills" />
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-reset" id="closeEditBtn">Cancel</button>
+          <button class="btn-save" id="updateCompany">Update</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MATCH STUDENTS MODAL -->
+    <div class="modal-overlay" id="matchModal">
+      <div class="modal">
+        <div class="modal-header">
+          <h2>Matching Students</h2>
+          <i class="fa-solid fa-xmark" id="closeMatchModal"></i>
+        </div>
+        <div class="modal-body">
+          <p style="color:#aaa; font-size:13px;" id="matchTitle"></p>
+          <div class="match-grid" id="matchGrid"></div>
+          <!-- Send Message to All — Teacher only, yahan JS se inject hoga -->
+          <div id="sendAllWrapper"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // ---- Auth Check ----
+    const currentUser = JSON.parse(localStorage.getItem("cc_current_user"));
+    if (!currentUser) window.location.href = "login.html";
+    const isTeacher = currentUser && currentUser.role === "teacher";
+
+    document.getElementById("sidebarName").textContent = currentUser.name;
+    document.getElementById("sidebarRole").textContent = isTeacher ? "Placement Officer" : "Student";
+
+    if (!isTeacher) {
+      document.getElementById("btnAddCompany").style.display = "none";
+    }
+
+    // ---- Companies Data ----
+    let companies = JSON.parse(localStorage.getItem("companies")) || [
+      {
+        id: 1, name: "TCS", role: "Frontend Developer",
+        package: "5-8 LPA", hiring: 10,
+        location: "Pune, Maharashtra", deadline: "2026-07-15",
+        skills: ["HTML", "CSS", "JavaScript", "React"]
+      },
+      {
+        id: 2, name: "Infosys", role: "Backend Developer",
+        package: "6-10 LPA", hiring: 5,
+        location: "Bangalore, Karnataka", deadline: "2026-07-20",
+        skills: ["Python", "Django", "REST API"]
+      },
+      {
+        id: 3, name: "Wipro", role: "Full Stack Developer",
+        package: "8-12 LPA", hiring: 8,
+        location: "Mumbai, Maharashtra", deadline: "2026-08-01",
+        skills: ["Node.js", "MongoDB", "React"]
+      }
+    ];
+
+    // ---- Render Companies ----
+    function showCompanies(arr) {
+      const grid = document.getElementById("companyGrid");
+      const noResults = document.getElementById("noResults");
+      grid.innerHTML = "";
+
+      if (arr.length === 0) {
+        noResults.style.display = "block";
+        return;
+      }
+      noResults.style.display = "none";
+      document.getElementById("companyCount").textContent = `(${arr.length})`;
+
+      arr.forEach(function (company) {
+        const card = document.createElement("div");
+        card.classList.add("company-card");
+
+        card.innerHTML = `
+          <div class="company-top">
+            <div class="company-icon">
+              <i class="fa-solid fa-building"></i>
+            </div>
+            ${isTeacher ? `
+            <div class="company-actions">
+              <i class="fa-regular fa-pen-to-square" title="Edit"
+                onclick="event.stopPropagation(); openEdit(${company.id})"></i>
+              <i class="fa-regular fa-trash-can del-btn" title="Delete"
+                onclick="event.stopPropagation(); deleteCompany(${company.id})"></i>
+            </div>
+            ` : ''}
+          </div>
+
+          <div>
+            <p class="company-name">${company.name}</p>
+            <p class="company-role">${company.role}</p>
+          </div>
+
+          <div class="company-meta">
+            <div class="meta-item">
+              <i class="fa-solid fa-indian-rupee-sign"></i>
+              <span>${company.package}</span>
+            </div>
+            <div class="meta-item">
+              <i class="fa-solid fa-users"></i>
+              <span>${company.hiring} seats</span>
+            </div>
+            <div class="meta-item">
+              <i class="fa-solid fa-location-dot"></i>
+              <span>${company.location}</span>
+            </div>
+            <div class="meta-item">
+              <i class="fa-regular fa-calendar"></i>
+              <span>${company.deadline}</span>
+            </div>
+          </div>
+
+          <div class="company-skills">
+            ${company.skills.map(s => `<span class="skill-tag">${s}</span>`).join("")}
+          </div>
+
+          ${isTeacher
+            ? `<button class="match-btn" onclick="findMatches(${company.id})">
+                <i class="fa-solid fa-magnifying-glass"></i> Find Matching Students
+               </button>`
+            : `<button class="apply-btn" onclick="applyToCompany(${company.id})">
+                <i class="fa-solid fa-paper-plane"></i> Apply Now
+               </button>`
+          }
+        `;
+
+        grid.appendChild(card);
+      });
+    }
+
+    // ---- Apply Now — Student ----
+    function applyToCompany(id) {
+      const company = companies.find(c => c.id === id);
+      const student = currentUser;
+
+      const subject = encodeURIComponent(`Application for ${company.role} at ${company.name}`);
+      const body = encodeURIComponent(
+        `Dear Placement Team,\n\nI would like to apply for the position of ${company.role} at ${company.name}.\n\n` +
+        `My Details:\n` +
+        `Name: ${student.name}\n` +
+        `Email: ${student.email}\n` +
+        `Role: ${student.role || 'Student'}\n\n` +
+        `I have attached my resume for your consideration.\n\n` +
+        `Thank you,\n${student.name}`
+      );
+
+      window.location.href = `mailto:placement@campusconnect.com?subject=${subject}&body=${body}`;
+    }
+
+    // ---- Find Matching Students — Teacher ----
+    function findMatches(id) {
+      const company = companies.find(c => c.id === id);
+      const students = JSON.parse(localStorage.getItem("students")) || [];
+
+      const matched = students.filter(s =>
+        s.skills.some(sk =>
+          company.skills.map(cs => cs.toLowerCase()).includes(sk.toLowerCase())
+        )
+      );
+
+      document.getElementById("matchTitle").textContent =
+        `${matched.length} student(s) match for ${company.name} — ${company.role}`;
+
+      const grid = document.getElementById("matchGrid");
+      grid.innerHTML = "";
+
+      if (matched.length === 0) {
+        grid.innerHTML = `<div class="no-match">
+          <i class="fa-solid fa-user-slash" style="font-size:30px;margin-bottom:8px;color:#aaa"></i>
+          <p>No matching students!</p>
+        </div>`;
+        document.getElementById("sendAllWrapper").innerHTML = "";
+      } else {
+        matched.forEach(s => {
+          const matchedSkills = s.skills
+            .filter(sk => company.skills.map(cs => cs.toLowerCase()).includes(sk.toLowerCase()))
+            .join(", ");
+          grid.innerHTML += `
+            <div class="match-card">
+              <img src="${s.pic}" alt="${s.name}"/>
+              <div>
+                <h4>${s.name}</h4>
+                <p>${s.role}</p>
+                <p style="color:#aaa;font-size:11px;">${matchedSkills}</p>
+              </div>
+            </div>
+          `;
+        });
+
+        // ---- Send Message to All button ----
+        const emails = matched.map(s => s.email).filter(Boolean).join(",");
+        const subject = encodeURIComponent(`Placement Opportunity at ${company.name} — ${company.role}`);
+        const body = encodeURIComponent(
+          `Dear Students,\n\n` +
+          `Your skills match the requirements for the following opportunity:\n\n` +
+          `Company: ${company.name}\n` +
+          `Role: ${company.role}\n` +
+          `Package: ${company.package}\n` +
+          `Location: ${company.location}\n` +
+          `Deadline: ${company.deadline}\n` +
+          `Required Skills: ${company.skills.join(", ")}\n\n` +
+          `Please apply at the earliest by sending your resume to placement@campusconnect.com\n\n` +
+          `Best Regards,\nPlacement Team\nCampusConnect`
+        );
+
+        document.getElementById("sendAllWrapper").innerHTML = `
+          <a href="mailto:${emails}?subject=${subject}&body=${body}" style="text-decoration:none;">
+            <button class="send-all-btn">
+              <i class="fa-solid fa-paper-plane"></i>
+              Send Message to All ${matched.length} Students
+            </button>
+          </a>
+        `;
+      }
+
+      document.getElementById("matchModal").classList.add("active");
+    }
+
+    // ---- Delete ----
+    function deleteCompany(id) {
+      if (confirm("Delete this company?")) {
+        companies = companies.filter(c => c.id !== id);
+        localStorage.setItem("companies", JSON.stringify(companies));
+        showCompanies(companies);
+      }
+    }
+
+    // ---- Add Modal ----
+    const addModal = document.getElementById("addModal");
+    document.getElementById("btnAddCompany").addEventListener("click", () => addModal.classList.add("active"));
+    document.getElementById("closeAddModal").addEventListener("click", () => addModal.classList.remove("active"));
+    addModal.addEventListener("click", e => { if (e.target === addModal) addModal.classList.remove("active"); });
+
+    document.getElementById("resetCompany").addEventListener("click", () => {
+      ["cname", "crole", "cpackage", "chiring", "clocation", "cdeadline", "cskills"]
+        .forEach(id => document.getElementById(id).value = "");
+    });
+
+    document.getElementById("saveCompany").addEventListener("click", () => {
+      const name = document.getElementById("cname").value.trim();
+      const role = document.getElementById("crole").value.trim();
+      const skillsRaw = document.getElementById("cskills").value.trim();
+
+      if (!name || !role || !skillsRaw) {
+        alert("Please fill required fields!");
+        return;
+      }
+
+      const newCompany = {
+        id: Date.now(), name, role,
+        package: document.getElementById("cpackage").value.trim(),
+        hiring: document.getElementById("chiring").value || 0,
+        location: document.getElementById("clocation").value.trim(),
+        deadline: document.getElementById("cdeadline").value,
+        skills: skillsRaw.split(",").map(s => s.trim())
+      };
+
+      companies.push(newCompany);
+      localStorage.setItem("companies", JSON.stringify(companies));
+      showCompanies(companies);
+      addModal.classList.remove("active");
+    });
+
+    // ---- Edit Modal ----
+    const editModal = document.getElementById("editModal");
+    let currentEditId = null;
+
+    document.getElementById("closeEditModal").addEventListener("click", () => editModal.classList.remove("active"));
+    document.getElementById("closeEditBtn").addEventListener("click", () => editModal.classList.remove("active"));
+    editModal.addEventListener("click", e => { if (e.target === editModal) editModal.classList.remove("active"); });
+
+    function openEdit(id) {
+      const company = companies.find(c => c.id === id);
+      currentEditId = id;
+      document.getElementById("ename").value = company.name;
+      document.getElementById("erole").value = company.role;
+      document.getElementById("epackage").value = company.package;
+      document.getElementById("ehiring").value = company.hiring;
+      document.getElementById("elocation").value = company.location;
+      document.getElementById("edeadline").value = company.deadline;
+      document.getElementById("eskills").value = company.skills.join(", ");
+      editModal.classList.add("active");
+    }
+
+    document.getElementById("updateCompany").addEventListener("click", () => {
+      companies = companies.map(c => {
+        if (c.id !== currentEditId) return c;
+        return {
+          ...c,
+          name: document.getElementById("ename").value.trim(),
+          role: document.getElementById("erole").value.trim(),
+          package: document.getElementById("epackage").value.trim(),
+          hiring: document.getElementById("ehiring").value,
+          location: document.getElementById("elocation").value.trim(),
+          deadline: document.getElementById("edeadline").value,
+          skills: document.getElementById("eskills").value.split(",").map(s => s.trim())
+        };
+      });
+      localStorage.setItem("companies", JSON.stringify(companies));
+      showCompanies(companies);
+      editModal.classList.remove("active");
+    });
+
+    // ---- Match Modal Close ----
+    document.getElementById("closeMatchModal").addEventListener("click", () =>
+      document.getElementById("matchModal").classList.remove("active"));
+    document.getElementById("matchModal").addEventListener("click", e => {
+      if (e.target === document.getElementById("matchModal"))
+        document.getElementById("matchModal").classList.remove("active");
+    });
+
+    // ---- Search ----
+    document.getElementById("searchInput").addEventListener("input", function () {
+      const val = this.value.toLowerCase();
+      const filtered = companies.filter(c =>
+        c.name.toLowerCase().includes(val) ||
+        c.role.toLowerCase().includes(val) ||
+        c.skills.some(s => s.toLowerCase().includes(val))
+      );
+      showCompanies(filtered);
+    });
+
+    // ---- Sidebar ----
+    const sidebar = document.querySelector(".sidebar");
+    const hamburgerBtn = document.getElementById("humburgerBtn");
+    hamburgerBtn.addEventListener("click", () => sidebar.classList.toggle("open"));
+    document.getElementById("closeBtn").addEventListener("click", () => sidebar.classList.remove("open"));
+    document.addEventListener("click", e => {
+      if (!sidebar.contains(e.target) && !hamburgerBtn.contains(e.target))
+        sidebar.classList.remove("open");
+    });
+
+    // ---- Logout ----
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      localStorage.removeItem("cc_current_user");
+      window.location.href = "login.html";
+    });
+
+    // ---- Init ----
+    showCompanies(companies);
+  </script>
+
+</body>
+
+</html>

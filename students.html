@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+  <meta charset="UTF-8" />
+  <script src="js/theme.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CampusConnect – Students</title>
+
+  <!-- Google Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+  <!-- CSS Files -->
+  <link rel="stylesheet" href="css/theme.css" />
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="stylesheet" href="css/sidebar.css" />
+  <link rel="stylesheet" href="css/navbar.css" />
+  <link rel="stylesheet" href="css/students.css">
+  <link rel="stylesheet" href="css/cards.css" />
+  <link rel="stylesheet" href="css/filters.css" />
+
+  <style>
+    .students-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .students-header h2 {
+      font-size: 22px;
+      font-weight: 700;
+        color: var(--text);
+    }
+
+    .students-header span {
+      font-size: 13px;
+      color: #aaa;
+      margin-left: 10px;
+    }
+
+    .btn-add {
+      background: #4ade80;
+      color: #000;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-add:hover {
+      background: #22c55e;
+    }
+
+    /* Override card actions for this page */
+    .card-actions i {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 7px;
+      border-radius: 8px;
+      transition: background 0.2s;
+    }
+
+    .card-actions i:hover {
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    .card-actions .delete-btn {
+      color: #f87171;
+    }
+
+    .no-results {
+      text-align: center;
+      color: #aaa;
+      font-size: 16px;
+      padding: 40px;
+      display: none;
+    }
+  
+    .placed-badge {
+      background: #4ade80;
+      color: #000;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 20px;
+      margin-left: 6px;
+    }
+
+  </style>
+</head>
+
+<body>
+
+  <div class="app-wrapper">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="logo">
+        <i class="fa-solid fa-cube"></i>
+        <span>CampusConnect</span>
+        <button class="close-btn" id="closeBtn">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <ul>
+        <li><a href="index.html"><i class="fa-solid fa-house"></i> Dashboard</a></li>
+        <li><a class="active" href="students.html"><i class="fa-solid fa-users"></i> Students</a></li>
+        <li><a href="messages.html"><i class="fa-regular fa-comment-dots"></i> Messages</a></li>
+        <li><a href="companies.html"><i class="fa-solid fa-building"></i> Companies</a></li>
+        <li><a href="analytics.html"><i class="fa-solid fa-chart-column"></i> Analytics</a></li>
+        <li><a href="settings.html"><i class="fa-solid fa-gear"></i> Settings</a></li>
+      </ul>
+
+        <div class="user-profile">
+        <img src="./assets/images/user.avif" alt="student/officer" id="sidebarPic" />
+        <div>
+          <p id="sidebarName">User</p>
+          <span id="sidebarRole">Role</span>
+        </div>
+      </div>
+
+      <div class="profile">
+        <img src="./assets/images/admine.jpeg" alt="officer" />
+        <div>
+          <p>Placement Officer</p>
+          <span>Admin</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-content">
+
+      <!-- NAVBAR -->
+      <nav class="navbar">
+        <button style="background:none;border:none;">
+          <div class="hamburger" id="humburgerBtn">
+            <i class="fa-solid fa-bars"></i>
+          </div>
+        </button>
+
+
+     <div class="nav-icons">
+          <a href="messages.html" <i class="fa-regular fa-bell"></i></a>
+          <a href="settings.html" <i class="fa-regular fa-sun"></i></a>
+          <i class="fa-solid fa-right-from-bracket" id="logoutBtn" title="Logout" style="cursor:pointer"></i>
+        </div>
+
+      </nav>
+
+      <!-- PAGE CONTENT -->
+      <div class="page-content">
+
+        <!-- Header -->
+        <div class="students-header">
+          <div>
+            <h2>All Students <span id="studentCount"></span></h2>
+          </div>
+          <button class="btn-add" id="btnAdd">
+            <i class="fa-solid fa-plus"></i> Add Student
+          </button>
+        </div>
+
+        <!-- FILTERS -->
+        <div class="filters">
+          <div class="filter-search">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="searchInput" placeholder="Search by name, skill, role..." />
+          </div>
+
+          <div class="filter-options">
+            <select id="skillFilter">
+              <option value="">All Skills</option>
+              <option>React</option>
+              <option>Python</option>
+              <option>Node.js</option>
+              <option>Figma</option>
+              <option>Django</option>
+              <option>HTML</option>
+              <option>CSS</option>
+            </select>
+
+            <select id="branchFilter">
+              <option value="">All Branches</option>
+              <option>CSE</option>
+              <option>IT</option>
+              <option>ECE</option>
+            </select>
+
+            <select id="sortFilter">
+              <option value="">Sort: Recent</option>
+              <option value="az">A → Z</option>
+              <option value="za">Z → A</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- STUDENT GRID -->
+        <div class="student-grid" id="studentGrid"></div>
+
+        <!-- No Results -->
+        <div class="no-results" id="noResults">
+          <i class="fa-solid fa-user-slash" style="font-size:40px;margin-bottom:12px;"></i>
+          <p>No students found!</p>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ADD STUDENT MODAL -->
+    <div class="modal-overlay" id="modalOverlay">
+      <div class="modal">
+
+        <div class="modal-header">
+          <h2>Add New Student</h2>
+          <i class="fa-solid fa-xmark" id="closeModal"></i>
+        </div>
+
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Full Name</label>
+              <input type="text" id="fname" placeholder="Pranay Khendkar" />
+            </div>
+
+            <div class="form-group">
+              <label>Role</label>
+              <input type="text" id="frole" placeholder="Frontend Developer" />
+            </div>
+
+            <div class="form-group">
+              <label>Email</label>
+              <input type="email" id="femail" placeholder="pranay@gmail.com" />
+            </div>
+
+            <div class="form-group">
+              <label>Phone</label>
+              <input type="text" id="fphone" placeholder="9876543210" />
+            </div>
+
+            <div class="form-group">
+              <label>Home Town</label>
+              <input type="text" id="fcity" placeholder="Pune, Maharashtra" />
+            </div>
+
+            <div class="form-group">
+              <label>Branch</label>
+              <select id="fbranch">
+                <option>CSE</option>
+                <option>IT</option>
+                <option>ECE</option>
+              </select>
+            </div>
+
+            <div class="form-group full-width">
+              <label>Image URL</label>
+              <input type="text" id="fpic" placeholder="https://..." />
+            </div>
+
+            <div class="form-group full-width">
+              <label>Skills (comma separated)</label>
+              <input type="text" id="fskills" placeholder="HTML, CSS, React" />
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button class="btn-reset" id="resetForm">Reset</button>
+          <button class="btn-save" id="saveStudent">Save Student</button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- EDIT STUDENT MODAL -->
+    <div class="modal-overlay" id="editOverlay">
+      <div class="modal">
+
+        <div class="modal-header">
+          <h2>Edit Student</h2>
+          <i class="fa-solid fa-xmark" id="closeEdit"></i>
+        </div>
+
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Full Name</label>
+              <input type="text" id="ename" />
+            </div>
+            <div class="form-group">
+              <label>Role</label>
+              <input type="text" id="erole" />
+            </div>
+            <div class="form-group">
+              <label>Email</label>
+              <input type="email" id="eemail" />
+            </div>
+            <div class="form-group">
+              <label>Phone</label>
+              <input type="text" id="ephone" />
+            </div>
+            <div class="form-group">
+              <label>Home Town</label>
+              <input type="text" id="ecity" />
+            </div>
+            <div class="form-group">
+              <label>Branch</label>
+              <select id="ebranch">
+                <option>CSE</option>
+                <option>IT</option>
+                <option>ECE</option>
+              </select>
+            </div>
+            <div class="form-group full-width">
+              <label>Image URL</label>
+              <input type="text" id="epic" />
+            </div>
+            <div class="form-group full-width">
+              <label>Skills (comma separated)</label>
+              <input type="text" id="eskills" />
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button class="btn-reset" id="closeEditBtn">Cancel</button>
+          <button class="btn-save" id="updateStudent">Update</button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- PROFILE MODAL -->
+    <div class="modal-overlay" id="profileOverlay">
+      <div class="modal">
+
+        <div class="modal-header">
+          <h2>Student Profile</h2>
+          <i class="fa-solid fa-xmark" id="closeProfile"></i>
+        </div>
+
+        <div class="modal-body">
+          <div class="profile-card">
+            <img id="profilePic" src="" alt="" />
+            <div class="profile-info">
+              <h3 id="profileName"></h3>
+              <p class="role" id="profileRole"></p>
+              <p class="location"><i class="fa-solid fa-location-dot"></i> <span id="profileLocation"></span></p>
+            </div>
+          </div>
+
+          <div class="profile-details">
+            <div class="detail-item">
+              <i class="fa-regular fa-envelope"></i>
+              <span id="profileEmail">Not provided</span>
+            </div>
+            <div class="detail-item">
+              <i class="fa-solid fa-phone"></i>
+              <span id="profilePhone">Not provided</span>
+            </div>
+            <div class="detail-item">
+              <i class="fa-solid fa-code-branch"></i>
+              <span id="profileBranch">Not provided</span>
+            </div>
+          </div>
+
+          <div class="skills" id="profileSkills"></div>
+
+        </div>
+
+        <div class="modal-footer">
+          <button class="btn-save">
+            <i class="fa-solid fa-phone"></i> Call
+          </button>
+          <button class="btn-save">
+            <i class="fa-regular fa-comment"></i> Message
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  
+
+  <script src="js/students.js"></script>
+</body>
+
+</html>

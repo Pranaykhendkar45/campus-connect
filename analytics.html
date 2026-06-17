@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8" />
+    <script src="js/theme.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CampusConnect – Analytics</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <link rel="stylesheet" href="css/theme.css" />
+    <link rel="stylesheet" href="css/main.css" />
+    <link rel="stylesheet" href="css/sidebar.css" />
+    <link rel="stylesheet" href="css/navbar.css" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+    <style>
+        /* ── Page Layout ── */
+        .page-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px;
+        }
+
+        .page-header h2 {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .page-header span {
+            font-size: 13px;
+            color: #aaa;
+            margin-left: 10px;
+        }
+
+        /* ── Stat Cards ── */
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: #111;
+            border: 1px solid #1a1a1a;
+            border-radius: 16px;
+            padding: 20px 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            transition: border 0.2s;
+        }
+
+        .stat-card:hover {
+            border-color: #bf0b0e;
+        }
+
+        .stat-icon {
+            width: 40px;
+            height: 40px;
+            background: #0e2d1e;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            color: orangered;
+            margin-bottom: 4px;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: #aaa;
+        }
+
+        .stat-badge {
+            font-size: 11px;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 20px;
+            width: fit-content;
+        }
+
+        .badge-green {
+            background: rgba(74, 222, 128, 0.15);
+            color: #4ade80;
+        }
+
+        .badge-red {
+            background: rgba(248, 113, 113, 0.15);
+            color: #230435;
+        }
+
+        .badge-blue {
+            background: rgba(96, 165, 250, 0.15);
+            color: #60a5fa;
+        }
+
+        .badge-yellow {
+            background: rgba(251, 191, 36, 0.15);
+            color: #fbbf24;
+        }
+
+        /* ── Charts Grid ── */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .chart-card {
+            background: #111;
+            border: 1px solid #1a1a1a;
+            border-radius: 16px;
+            padding: 24px;
+        }
+
+        .chart-card.full-width {
+            grid-column: span 2;
+        }
+
+        .chart-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: #fff;
+            margin-bottom: 4px;
+        }
+
+        .chart-sub {
+            font-size: 12px;
+            color: #aaa;
+            margin-bottom: 20px;
+        }
+
+        .chart-wrapper {
+            position: relative;
+            width: 100%;
+        }
+
+        .donut-wrapper {
+            max-width: 260px;
+            margin: 0 auto;
+        }
+
+        .donut-legend {
+            display: flex;
+            justify-content: center;
+            gap: 24px;
+            margin-top: 16px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            color: #aaa;
+        }
+
+        .legend-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        /* ── Top Companies Table ── */
+        .table-card {
+            background: #111;
+            border: 1px solid #1a1a1a;
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .table-card table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 16px;
+        }
+
+        .table-card th {
+            text-align: left;
+            font-size: 12px;
+            color: #aaa;
+            font-weight: 500;
+            padding: 0 12px 12px 12px;
+            border-bottom: 1px solid #1a1a1a;
+        }
+
+        .table-card td {
+            font-size: 13px;
+            color: #ddd;
+            padding: 12px;
+            border-bottom: 1px solid #111;
+        }
+
+        .table-card tr:last-child td {
+            border-bottom: none;
+        }
+
+        .table-card tbody tr:hover td {
+            background: #161616;
+        }
+
+        .rank-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .rank-1 {
+            background: #fbbf24;
+            color: #000;
+        }
+
+        .rank-2 {
+            background: #9ca3af;
+            color: #000;
+        }
+
+        .rank-3 {
+            background: #b45309;
+            color: #fff;
+        }
+
+        .rank-other {
+            background: #1a1a1a;
+            color: #aaa;
+        }
+
+        .progress-bar-wrap {
+            background: #1a1a1a;
+            border-radius: 20px;
+            height: 6px;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            border-radius: 20px;
+            background: #ff0084;
+            transition: width 1s ease;
+        }
+
+        @media (max-width: 900px) {
+            .stat-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .chart-card.full-width {
+                grid-column: span 1;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .stat-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+
+        .profile {
+            position: absolute;
+            bottom: 20px;
+            left: 16px;
+            right: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            background-color: var(--input-bg);
+            border-radius: 10px;
+        }
+
+        .profile img {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .profile p {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .profile span {
+            font-size: 11px;
+            color: var(--subtext);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-wrapper">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <div class="logo">
+                <i class="fa-solid fa-cube"></i>
+                <span>CampusConnect</span>
+                <button class="close-btn" id="closeBtn">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <ul>
+                <li><a href="index.html"><i class="fa-solid fa-house"></i> Dashboard</a></li>
+                <li><a href="students.html"><i class="fa-solid fa-users"></i> Students</a></li>
+                <li><a href="messages.html"><i class="fa-regular fa-comment-dots"></i> Messages</a></li>
+                <li><a href="companies.html"><i class="fa-solid fa-building"></i> Companies</a></li>
+                <li><a class="active" href="analytics.html"><i class="fa-solid fa-chart-column"></i> Analytics</a></li>
+                <li><a href="settings.html"><i class="fa-solid fa-gear"></i> Settings</a></li>
+            </ul>
+            <div class="profile">
+                <img src="./assets/images/user.avif" alt="officer" />
+                <div>
+                    <p id="sidebarName">User</p>
+                    <span id="sidebarRole">Role</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <div class="main-content">
+
+            <!-- NAVBAR -->
+            <nav class="navbar">
+                <button style="background:none;border:none;">
+                    <div class="hamburger" id="humburgerBtn">
+                        <i class="fa-solid fa-bars"></i>
+                    </div>
+                </button>
+
+                <div class="nav-icons">
+                    <a href="messages.html" <i class="fa-regular fa-bell"></i></a>
+                    <a href="settings.html" <i class="fa-regular fa-sun"></i></a>
+                    <i class="fa-solid fa-right-from-bracket" id="logoutBtn" title="Logout" style="cursor:pointer"></i>
+                </div>
+            </nav>
+
+            <!-- PAGE CONTENT -->
+            <div class="page-content">
+
+                <div class="page-header">
+                    <h2>Analytics <span>Placement Overview</span></h2>
+                </div>
+
+                <!-- STAT CARDS -->
+                <div class="stat-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fa-solid fa-users"></i></div>
+                        <div class="stat-value" id="totalStudents">0</div>
+                        <div class="stat-label">Total Students</div>
+                        <div class="stat-badge badge-blue">All registered</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fa-solid fa-circle-check"></i></div>
+                        <div class="stat-value" id="placedCount">0</div>
+                        <div class="stat-label">Students Placed</div>
+                        <div class="stat-badge badge-green" id="placedPct">0%</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fa-solid fa-hourglass-half"></i></div>
+                        <div class="stat-value" id="unplacedCount">0</div>
+                        <div class="stat-label">Yet to be Placed</div>
+                        <div class="stat-badge badge-yellow" id="unplacedPct">0%</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fa-solid fa-building"></i></div>
+                        <div class="stat-value" id="companiesCount">0</div>
+                        <div class="stat-label">Active Companies</div>
+                        <div class="stat-badge badge-blue">Hiring</div>
+                    </div>
+                </div>
+
+                <!-- CHARTS -->
+                <div class="charts-grid">
+
+                    <!-- Donut Chart -->
+                    <div class="chart-card">
+                        <div class="chart-title">Placement Status</div>
+                        <div class="chart-sub">Placed vs Unplaced students</div>
+                        <div class="chart-wrapper donut-wrapper">
+                            <canvas id="donutChart"></canvas>
+                        </div>
+                        <div class="donut-legend">
+                            <div class="legend-item">
+                                <div class="legend-dot" style="background:#4ade80"></div>
+                                <span>Placed</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-dot" style="background:#374151"></div>
+                                <span>Unplaced</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Company-wise bar -->
+                    <div class="chart-card">
+                        <div class="chart-title">Company-wise Placements</div>
+                        <div class="chart-sub">Students placed per company</div>
+                        <div class="chart-wrapper" style="height:240px;">
+                            <canvas id="barChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Month-wise line — full width -->
+                    <div class="chart-card full-width">
+                        <div class="chart-title">Month-wise Placement Trend</div>
+                        <div class="chart-sub">Number of students placed each month</div>
+                        <div class="chart-wrapper" style="height:220px;">
+                            <canvas id="lineChart"></canvas>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- TOP COMPANIES TABLE -->
+                <div class="table-card">
+                    <div class="chart-title">Top Hiring Companies</div>
+                    <div class="chart-sub">Ranked by number of students placed</div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Company</th>
+                                <th>Role</th>
+                                <th>Students Placed</th>
+                                <th>Fill %</th>
+                            </tr>
+                        </thead>
+                        <tbody id="companyTableBody"></tbody>
+                    </table>
+                </div>
+
+            </div><!-- /page-content -->
+        </div><!-- /main-content -->
+    </div><!-- /app-wrapper -->
+
+    <script>
+        // ── Auth ──
+        const currentUser = JSON.parse(localStorage.getItem("cc_current_user"));
+        if (!currentUser) window.location.href = "login.html";
+        const isTeacher = currentUser && currentUser.role === "teacher";
+        document.getElementById("sidebarName").textContent = currentUser.name;
+        document.getElementById("sidebarRole").textContent = isTeacher ? "Placement Officer" : "Student";
+
+        // ── Load Data ──
+        const students = JSON.parse(localStorage.getItem("students")) || getDummyStudents();
+        const companies = JSON.parse(localStorage.getItem("companies")) || getDummyCompanies();
+
+        function getDummyStudents() {
+            return [
+                { name: "Aarav Shah", placed: true, company: "TCS", placedMonth: "Jan" },
+                { name: "Priya Mehta", placed: true, company: "Infosys", placedMonth: "Feb" },
+                { name: "Rohit Kumar", placed: false, company: "", placedMonth: "" },
+                { name: "Sneha Patil", placed: true, company: "Wipro", placedMonth: "Feb" },
+                { name: "Amit Joshi", placed: false, company: "", placedMonth: "" },
+                { name: "Neha Gupta", placed: true, company: "TCS", placedMonth: "Mar" },
+                { name: "Vikram Singh", placed: true, company: "Infosys", placedMonth: "Mar" },
+                { name: "Pooja Reddy", placed: false, company: "", placedMonth: "" },
+                { name: "Karan Nair", placed: true, company: "Wipro", placedMonth: "Apr" },
+                { name: "Ananya Das", placed: true, company: "TCS", placedMonth: "Apr" },
+                { name: "Rahul Yadav", placed: false, company: "", placedMonth: "" },
+                { name: "Divya Verma", placed: true, company: "Capgemini", placedMonth: "May" },
+            ];
+        }
+
+        function getDummyCompanies() {
+            return [
+                { id: 1, name: "TCS", role: "Frontend Developer", hiring: 10 },
+                { id: 2, name: "Infosys", role: "Backend Developer", hiring: 5 },
+                { id: 3, name: "Wipro", role: "Full Stack Developer", hiring: 8 },
+                { id: 4, name: "Capgemini", role: "Data Analyst", hiring: 6 },
+            ];
+        }
+
+        // ── Compute Stats ──
+        const total = students.length;
+        const placed = students.filter(s => s.placed || s.status === "placed").length;
+        const unplaced = total - placed;
+
+        document.getElementById("totalStudents").textContent = total;
+        document.getElementById("placedCount").textContent = placed;
+        document.getElementById("unplacedCount").textContent = unplaced;
+        document.getElementById("companiesCount").textContent = companies.length;
+        document.getElementById("placedPct").textContent = total ? Math.round(placed / total * 100) + "% placed" : "0%";
+        document.getElementById("unplacedPct").textContent = total ? Math.round(unplaced / total * 100) + "% remaining" : "0%";
+
+        // ── Chart defaults ──
+        Chart.defaults.color = "#aaa";
+        Chart.defaults.font.family = "Inter, sans-serif";
+
+        // ── Donut Chart ──
+        new Chart(document.getElementById("donutChart"), {
+            type: "doughnut",
+            data: {
+                labels: ["Placed", "Unplaced"],
+                datasets: [{
+                    data: [placed, unplaced],
+                    backgroundColor: ["#FBE29F", "black"],
+                    borderColor: ["#111"],
+                    borderWidth: 4,
+                    hoverOffset: 6,
+                    borderColor: "white"
+
+                }]
+            },
+            options: {
+                cutout: "72%",
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: ctx => ` ${ctx.label}: ${ctx.raw} students`
+                        }
+                    }
+                }
+            }
+        });
+
+        // ── Company-wise Bar ──
+        const companyMap = {};
+        students.forEach(s => {
+            const co = s.company || s.placedCompany;
+            if ((s.placed || s.status === "placed") && co) {
+                companyMap[co] = (companyMap[co] || 0) + 1;
+            }
+        });
+        // fallback if students have no company field: spread evenly
+        if (Object.keys(companyMap).length === 0 && placed > 0) {
+            companies.forEach((c, i) => {
+                companyMap[c.name] = [3, 2, 2, 1][i] || 1;
+            });
+        }
+        const barLabels = Object.keys(companyMap);
+        const barValues = Object.values(companyMap);
+
+        new Chart(document.getElementById("barChart"), {
+            type: "bar",
+            data: {
+                labels: barLabels,
+                datasets: [{
+                    label: "Students Placed",
+                    data: barValues,
+                    backgroundColor: "#dbb3d2",
+                    borderColor: "#4ade80",
+                    borderWidth: 1.5,
+                    borderRadius: 8,
+                    borderSkipped: false,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: {
+                        grid: { color: "#1a1a1a" },
+                        ticks: { color: "#aaa" }
+                    },
+                    y: {
+                        grid: { color: "#1a1a1a" },
+                        ticks: { color: "#aaa", stepSize: 1 },
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+
+        // ── Month-wise Line ──
+        const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+        const monthMap = {};
+        months.forEach(m => monthMap[m] = 0);
+        students.forEach(s => {
+            const m = s.placedMonth || s.month;
+            if ((s.placed || s.status === "placed") && m && monthMap[m] !== undefined) {
+                monthMap[m]++;
+            }
+        });
+        // If all zero, use sample data
+        const monthValues = months.map(m => monthMap[m]);
+        const hasRealData = monthValues.some(v => v > 0);
+        const lineValues = hasRealData ? monthValues : [0, 1, 3, 2, 4, 3, 5, 4, 6, 5, 7, 8];
+
+        new Chart(document.getElementById("lineChart"), {
+            type: "line",
+            data: {
+                labels: months,
+                datasets: [{
+                    label: "Students Placed",
+                    data: lineValues,
+                    borderColor: "#4ade80",
+                    backgroundColor: "rgba(74,222,128,0.08)",
+                    borderWidth: 2,
+                    pointBackgroundColor: "#4ade80",
+                    pointBorderColor: "#111",
+                    pointBorderWidth: 2,
+                    pointRadius: 5,
+                    pointHoverRadius: 7,
+                    fill: true,
+                    tension: 0.4,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: ctx => ` ${ctx.raw} students placed`
+                        }
+                    }
+                },
+                scales: {
+                    x: { grid: { color: "#1a1a1a" }, ticks: { color: "#aaa" } },
+                    y: {
+                        grid: { color: "#1a1a1a" }, ticks: { color: "#aaa", stepSize: 1 },
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+
+        // ── Top Companies Table ──
+        const sorted = Object.entries(companyMap).sort((a, b) => b[1] - a[1]);
+        const maxPlaced = sorted[0]?.[1] || 1;
+        const tbody = document.getElementById("companyTableBody");
+        sorted.forEach(([name, count], i) => {
+            const co = companies.find(c => c.name === name) || {};
+            const pct = Math.round(count / (co.hiring || count) * 100);
+            const rankClass = ["rank-1", "rank-2", "rank-3"][i] || "rank-other";
+            const row = document.createElement("tr");
+            row.innerHTML = `
+      <td><span class="rank-badge ${rankClass}">${i + 1}</span></td>
+      <td>${name}</td>
+      <td style="color:#aaa">${co.role || "—"}</td>
+      <td><strong style="color:#4ade80">${count}</strong> students</td>
+      <td style="min-width:120px">
+        <div class="progress-bar-wrap">
+          <div class="progress-bar-fill" style="width:${Math.min(count / maxPlaced * 100, 100)}%"></div>
+        </div>
+      </td>
+    `;
+            tbody.appendChild(row);
+        });
+
+        // ── Sidebar & Logout ──
+        const sidebar = document.querySelector(".sidebar");
+        const hamburgerBtn = document.getElementById("humburgerBtn");
+        hamburgerBtn.addEventListener("click", () => sidebar.classList.toggle("open"));
+        document.getElementById("closeBtn").addEventListener("click", () => sidebar.classList.remove("open"));
+        document.addEventListener("click", e => {
+            if (!sidebar.contains(e.target) && !hamburgerBtn.contains(e.target))
+                sidebar.classList.remove("open");
+        });
+        document.getElementById("logoutBtn").addEventListener("click", () => {
+            localStorage.removeItem("cc_current_user");
+            window.location.href = "login.html";
+        });
+    </script>
+</body>
+
+</html>

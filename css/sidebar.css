@@ -1,0 +1,126 @@
+.sidebar {
+  width: 220px;
+  position: fixed;
+  height: 100vh;
+  background: var(--sidebar-bg);
+  border-right: 1px solid var(--border);
+}
+
+.sidebar a.active {
+  background: var(--sidebar-active-bg);
+  color: var(--sidebar-active-text);
+  border-radius: 10px;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 20px 16px;
+  color: var(--primary);
+  font-weight: 700;
+  font-size: 18px;
+}
+
+.close-btn {
+  display: none;
+  background: none;
+  border: none;
+  color: var(--text);
+  font-size: 20px;
+  cursor: pointer;
+  margin-left: auto;
+}
+
+@media (max-width: 768px) {
+  .close-btn {
+    display: block;
+  }
+}
+
+.sidebar ul {
+  list-style: none;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sidebar ul li a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  color: var(--subtext);
+  text-decoration: none;
+  border-radius: 10px;
+  font-size: 16px;
+}
+
+.sidebar ul li a:hover {
+  background-color: var(--sidebar-hover-bg);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.profile {
+  position: absolute;
+  bottom: 80px;
+  left: 16px;
+  right: 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  background-color: var(--input-bg);
+  border-radius: 10px;
+}
+
+.profile img {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.profile p {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.profile span {
+  font-size: 11px;
+  color: var(--subtext);
+}
+
+.user-profile {
+  position: absolute;
+  bottom: 20px;
+  left: 16px;
+  right: 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  background-color: var(--input-bg);
+  border-radius: 10px;
+}
+
+.user-profile img {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.user-profile p {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.user-profile span {
+  font-size: 11px;
+  color: var(--subtext);
+}

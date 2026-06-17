@@ -1,0 +1,207 @@
+/* ============================================================
+   theme.css — CampusConnect Global Theme Variables
+   Import on every page. theme.js applies data-theme before paint.
+   ============================================================ */
+
+/* ── DARK THEME ─────────────────────────────────────────── */
+[data-theme="dark"] {
+
+  /* Base backgrounds */
+  --bg:           #0a0a0a;
+  --card:         #111111;
+  --card2:        #161616;
+  --border:       #1a1a1a;
+  --border2:      #2a2a2a;
+  --input-bg:     #1a1a1a;
+  --section-bg:   #111111;
+
+  /* Text */
+  --text:         #ffffff;
+  --subtext:      #aaaaaa;
+  --muted:        #555555;
+
+  /* Primary green (core brand) */
+  --primary:      #5CC67C;   /* your green */
+  --primary-dim:  #0e2d1e;
+  --primary-glow: rgba(92,198,124,0.15);
+
+  /* Accent — warm brown/burgundy from #532E28 & #5C0804 */
+  --accent:       #532E28;
+  --accent-deep:  #5C0804;
+  --accent-soft:  rgba(83,46,40,0.35);
+
+  /* Accent 2 — dusty rose/mauve from #DEBAD7 */
+  --rose:         #DEBAD7;
+  --rose-dim:     rgba(222,186,215,0.12);
+
+  /* Accent 3 — olive/gold from #7C6D0E */
+  --gold:         #7C6D0E;
+  --gold-bright:  #c4b022;
+  --gold-dim:     rgba(124,109,14,0.2);
+
+  /* UI element colors */
+  --sidebar-bg:   #0f0f0f;
+  --sidebar-active-bg: #0e2d1e;
+  --sidebar-active-text: #5CC67C;
+  --sidebar-hover-bg:  #1a1a1a;
+  --navbar-bg:    #0a0a0a;
+
+  /* Scrollbar */
+  --scroll-track: #111;
+  --scroll-thumb: #2a2a2a;
+
+  /* Stat icon backgrounds (matching stats.css) */
+  --stat-green-bg: #0e2d1e;
+  --stat-green-fg: #5CC67C;
+
+  /* Badge */
+  --badge-bg:    #5CC67C;
+  --badge-text:  #000;
+
+  /* Success / change indicator */
+  --success:     #5CC67C;
+}
+
+/* ── LIGHT THEME ─────────────────────────────────────────── */
+[data-theme="light"] {
+
+  /* Base backgrounds */
+  --bg:           #f4f6f9;
+  --card:         #ffffff;
+  --card2:        #f9fafb;
+  --border:       #e5e7eb;
+  --border2:      #d1d5db;
+  --input-bg:     #f9fafb;
+  --section-bg:   #ffffff;
+
+  /* Text */
+  --text:         #111111;
+  --subtext:      #6b7280;
+  --muted:        #9ca3af;
+
+  /* Primary green — slightly richer for light bg */
+  --primary:      #3aad5e;
+  --primary-dim:  #dcfce7;
+  --primary-glow: rgba(58,173,94,0.12);
+
+  /* Accent — warm brown/burgundy (lighter tint for light mode) */
+  --accent:       #7a4840;
+  --accent-deep:  #8c1a12;
+  --accent-soft:  rgba(122,72,64,0.1);
+
+  /* Accent 2 — dusty rose */
+  --rose:         #b07aa8;
+  --rose-dim:     rgba(176,122,168,0.1);
+
+  /* Accent 3 — olive/gold */
+  --gold:         #9a880e;
+  --gold-bright:  #7C6D0E;
+  --gold-dim:     rgba(154,136,14,0.1);
+
+  /* UI element colors */
+  --sidebar-bg:        #ffffff;
+  --sidebar-active-bg: #dcfce7;
+  --sidebar-active-text: #3aad5e;
+  --sidebar-hover-bg:  #f3f4f6;
+  --navbar-bg:         #ffffff;
+
+  /* Scrollbar */
+  --scroll-track: #f4f6f9;
+  --scroll-thumb: #d1d5db;
+
+  /* Stat icon backgrounds */
+  --stat-green-bg: #dcfce7;
+  --stat-green-fg: #3aad5e;
+
+  /* Badge */
+  --badge-bg:    #3aad5e;
+  --badge-text:  #fff;
+
+  /* Success */
+  --success:     #3aad5e;
+}
+
+/* ── GLOBAL RESETS USING VARIABLES ───────────────────────── */
+* {
+  transition: background-color 0.25s ease, color 0.2s ease,
+              border-color 0.2s ease;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--text);
+}
+
+/* Scrollbar */
+::-webkit-scrollbar       { width: 6px; }
+::-webkit-scrollbar-track { background: var(--scroll-track); }
+::-webkit-scrollbar-thumb { background: var(--scroll-thumb); border-radius: 10px; }
+
+/* Sidebar */
+.sidebar {
+  background: var(--sidebar-bg);
+  border-right-color: var(--border);
+}
+.sidebar a.active {
+  background: var(--sidebar-active-bg) !important;
+  color: var(--sidebar-active-text) !important;
+}
+.sidebar ul li a {
+  color: var(--subtext);
+}
+.sidebar ul li a:hover {
+  background-color: var(--sidebar-hover-bg);
+  color: var(--text);
+}
+.logo { color: var(--primary); }
+.profile,
+.user-profile {
+  background-color: var(--input-bg);
+}
+.profile p,
+.user-profile p { color: var(--text); }
+.profile span,
+.user-profile span { color: var(--subtext); }
+
+/* Navbar */
+.navbar {
+  background: var(--navbar-bg);
+  border-bottom-color: var(--border);
+}
+.hamburger { color: var(--text); }
+.search-bar {
+  background: var(--input-bg);
+}
+.search-bar input { color: var(--text); }
+.nav-icons { color: var(--subtext); }
+
+/* Stat cards */
+.stat-card {
+  background: var(--card);
+  border-color: var(--border);
+}
+.stat-info p { color: var(--subtext); }
+.stat-change  { color: var(--success); }
+.stat-icon.green { background: var(--stat-green-bg); color: var(--stat-green-fg); }
+
+/* Filters */
+.filter-search,
+.filter-options select {
+  background: var(--card);
+  border-color: var(--border);
+  color: var(--text);
+}
+.filter-search input { color: var(--text); }
+
+/* Placed badge */
+.placed-badge {
+  background: var(--badge-bg);
+  color: var(--badge-text);
+}
+
+/* Card role color */
+.card-content .role { color: var(--primary); }
+
+/* Skill tags */
+.skill-tag { background: rgba(255,255,255,0.12); }
+[data-theme="light"] .skill-tag { background: rgba(0,0,0,0.07); color: #333; }

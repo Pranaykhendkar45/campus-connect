@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <script src="js/theme.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CampusConnect – Messages</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="css/theme.css" />
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="stylesheet" href="css/sidebar.css" />
+  <link rel="stylesheet" href="css/navbar.css" />
+  <style>
+    /* ── Layout ── */
+    .messages-layout {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 16px;
+      height: calc(100vh - 100px);
+    }
+
+    /* ── Tabs ── */
+    .tab-bar {
+      display: flex;
+      gap: 4px;
+      background: #111;
+      border-radius: 12px;
+      padding: 4px;
+      margin-bottom: 12px;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 8px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: #aaa;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .tab-btn.active {
+      background: #4ade80;
+      color: #000;
+      font-weight: 700;
+    }
+
+    /* ── Left Panel ── */
+    .left-panel {
+      background: #111;
+      border: 1px solid #1a1a1a;
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .left-panel-header {
+      padding: 16px;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    .left-panel-header h3 {
+      font-size: 15px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 10px;
+    }
+    .search-input {
+      width: 100%;
+      background: #1a1a1a;
+      border: 1px solid #222;
+      border-radius: 10px;
+      padding: 8px 12px;
+      color: #fff;
+      font-size: 13px;
+      outline: none;
+      box-sizing: border-box;
+    }
+    .search-input::placeholder { color: #555; }
+    .search-input:focus { border-color: #4ade80; }
+
+    /* ── Contact List ── */
+    .contact-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px;
+    }
+    .contact-list::-webkit-scrollbar { width: 4px; }
+    .contact-list::-webkit-scrollbar-thumb { background: #222; border-radius: 4px; }
+
+    .contact-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background 0.15s;
+      position: relative;
+    }
+    .contact-item:hover { background: #161616; }
+    .contact-item.active { background: #0e2d1e; }
+    .contact-avatar {
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 15px; font-weight: 700;
+      flex-shrink: 0;
+    }
+    .contact-info { flex: 1; min-width: 0; }
+    .contact-name {
+      font-size: 13px; font-weight: 600; color: #fff;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .contact-preview {
+      font-size: 11px; color: #666;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+    .unread-badge {
+      background: #4ade80;
+      color: #000;
+      font-size: 10px; font-weight: 700;
+      width: 18px; height: 18px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* ── Announcement Item ── */
+    .announcement-item {
+      padding: 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      border: 1px solid #1a1a1a;
+      margin-bottom: 6px;
+      transition: border 0.2s;
+    }
+    .announcement-item:hover { border-color: #4ade80; }
+    .announcement-item.active { border-color: #4ade80; background: #0e2d1e; }
+    .ann-title {
+      font-size: 13px; font-weight: 600; color: #fff;
+      margin-bottom: 4px;
+    }
+    .ann-preview {
+      font-size: 11px; color: #666;
+      overflow: hidden;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+    }
+    .ann-time { font-size: 10px; color: #444; margin-top: 4px; }
+
+    /* ── Right Panel ── */
+    .right-panel {
+      background: #111;
+      border: 1px solid #1a1a1a;
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Empty state */
+    .empty-state {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      color: #444;
+    }
+    .empty-state i { font-size: 40px; }
+    .empty-state p { font-size: 14px; }
+
+    /* ── Chat Header ── */
+    .chat-header {
+      padding: 14px 20px;
+      border-bottom: 1px solid #1a1a1a;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .chat-header-avatar {
+      width: 38px; height: 38px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 15px; font-weight: 700;
+    }
+    .chat-header-info h4 { font-size: 14px; font-weight: 700; color: #fff; }
+    .chat-header-info span { font-size: 11px; color: #4ade80; }
+    .chat-header-actions { margin-left: auto; display: flex; gap: 12px; }
+    .chat-header-actions i { color: #555; cursor: pointer; font-size: 14px; }
+    .chat-header-actions i:hover { color: #4ade80; }
+
+    /* ── Messages Area ── */
+    .messages-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .messages-area::-webkit-scrollbar { width: 4px; }
+    .messages-area::-webkit-scrollbar-thumb { background: #222; border-radius: 4px; }
+
+    .date-divider {
+      text-align: center;
+      font-size: 11px;
+      color: #444;
+      margin: 4px 0;
+    }
+
+    /* bubbles */
+    .bubble-row {
+      display: flex;
+      gap: 8px;
+      align-items: flex-end;
+    }
+    .bubble-row.sent { flex-direction: row-reverse; }
+    .bubble-avatar {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 700;
+      flex-shrink: 0;
+    }
+    .bubble {
+      max-width: 65%;
+      min-width: 60px;
+      padding: 10px 14px;
+      border-radius: 16px;
+      font-size: 13px;
+      line-height: 1.5;
+      word-break: break-word;
+      white-space: pre-wrap;
+    }
+    .bubble.received {
+      background: #1a1a1a;
+      color: #ddd;
+      border-bottom-left-radius: 4px;
+    }
+    .bubble.sent {
+      background: #4ade80;
+      color: #000;
+      border-bottom-right-radius: 4px;
+    }
+    .bubble-time {
+      font-size: 10px;
+      color: #555;
+      margin-top: 4px;
+      text-align: right;
+    }
+    .bubble.sent .bubble-time { color: rgba(0,0,0,0.4); }
+
+    /* ── Input Area ── */
+    .input-area {
+      padding: 12px 16px;
+      border-top: 1px solid #1a1a1a;
+      display: flex;
+      gap: 10px;
+      align-items: flex-end;
+    }
+    .msg-input {
+      flex: 1;
+      background: #1a1a1a;
+      border: 1px solid #222;
+      border-radius: 12px;
+      padding: 10px 14px;
+      color: #fff;
+      font-size: 13px;
+      resize: none;
+      outline: none;
+      max-height: 100px;
+      min-height: 40px;
+      font-family: inherit;
+      line-height: 1.4;
+    }
+    .msg-input::placeholder { color: #555; }
+    .msg-input:focus { border-color: #4ade80; }
+    .send-btn {
+      width: 40px; height: 40px;
+      background: #4ade80;
+      border: none;
+      border-radius: 12px;
+      color: #000;
+      font-size: 15px;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: opacity 0.2s;
+      flex-shrink: 0;
+    }
+    .send-btn:hover { opacity: 0.85; }
+
+    /* ── Announcement View ── */
+    .ann-view {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px;
+    }
+    .ann-view h2 { font-size: 20px; font-weight: 700; color: #fff; margin-bottom: 8px; }
+    .ann-meta { font-size: 12px; color: #555; margin-bottom: 20px; }
+    .ann-body { font-size: 14px; color: #ccc; line-height: 1.8; }
+
+    /* ── New Announcement Form (teacher only) ── */
+    .new-ann-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      padding: 10px 12px;
+      background: rgba(74,222,128,0.1);
+      border: 1px dashed #4ade80;
+      border-radius: 12px;
+      color: #4ade80;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-bottom: 10px;
+    }
+    .modal-overlay {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.7);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: #111;
+      border: 1px solid #222;
+      border-radius: 20px;
+      padding: 28px;
+      width: 480px;
+      max-width: 90vw;
+    }
+    .modal h3 { font-size: 16px; font-weight: 700; color: #fff; margin-bottom: 20px; }
+    .modal label { font-size: 12px; color: #aaa; display: block; margin-bottom: 6px; }
+    .modal input, .modal textarea {
+      width: 100%;
+      background: #1a1a1a;
+      border: 1px solid #222;
+      border-radius: 10px;
+      padding: 10px 12px;
+      color: #fff;
+      font-size: 13px;
+      outline: none;
+      margin-bottom: 16px;
+      font-family: inherit;
+      box-sizing: border-box;
+    }
+    .modal textarea { resize: vertical; min-height: 100px; }
+    .modal input:focus, .modal textarea:focus { border-color: #4ade80; }
+    .modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
+    .btn-cancel {
+      padding: 8px 20px;
+      background: #1a1a1a;
+      border: 1px solid #222;
+      border-radius: 10px;
+      color: #aaa;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .btn-post {
+      padding: 8px 20px;
+      background: #4ade80;
+      border: none;
+      border-radius: 10px;
+      color: #000;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    @media (max-width: 768px) {
+      .messages-layout { grid-template-columns: 1fr; height: auto; }
+      .right-panel { height: 60vh; }
+    }
+
+    .profile {
+  position: absolute;
+  bottom: 20px;
+  left: 16px;
+  right: 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  background-color: var(--input-bg);
+  border-radius: 10px;
+}
+
+.profile img {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.profile p {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.profile span {
+  font-size: 11px;
+  color: var(--subtext);
+}
+
+
+
+    /* Toast */
+    #toast-container { position:fixed; top:20px; right:20px; z-index:9999; display:flex; flex-direction:column; gap:10px; pointer-events:none; }
+    .toast { display:flex; align-items:center; gap:12px; background:#1a1a1a; border:1px solid #2a2a2a; border-left:3px solid #4ade80; border-radius:14px; padding:12px 16px; min-width:260px; max-width:320px; box-shadow:0 8px 32px rgba(0,0,0,0.5); pointer-events:all; animation:toastIn 0.35s cubic-bezier(0.34,1.56,0.64,1) forwards; }
+    .toast.ann { border-left-color:#fbbf24; }
+    .toast.hide { animation:toastOut 0.3s ease forwards; }
+    @keyframes toastIn { from{opacity:0;transform:translateX(60px) scale(0.92)} to{opacity:1;transform:translateX(0) scale(1)} }
+    @keyframes toastOut { from{opacity:1;transform:translateX(0) scale(1)} to{opacity:0;transform:translateX(60px) scale(0.92)} }
+    .toast-avatar { width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:700; flex-shrink:0; color:#000; }
+    .toast-body { flex:1; min-width:0; }
+    .toast-name { font-size:12px; font-weight:700; color:#fff; margin-bottom:2px; }
+    .toast-text { font-size:12px; color:#aaa; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .toast-close { font-size:12px; color:#555; cursor:pointer; flex-shrink:0; }
+    .toast-close:hover { color:#fff; }
+    /* Tab unread badge */
+    .tab-unread { display:inline-flex; align-items:center; justify-content:center; background:#f87171; color:#fff; font-size:10px; font-weight:700; min-width:16px; height:16px; border-radius:20px; padding:0 4px; margin-left:4px; vertical-align:middle; }
+  </style>
+</head>
+<body>
+<div class="app-wrapper">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="logo">
+      <i class="fa-solid fa-cube"></i>
+      <span>CampusConnect</span>
+      <button class="close-btn" id="closeBtn"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <ul>
+      <li><a href="index.html"><i class="fa-solid fa-house"></i> Dashboard</a></li>
+      <li><a href="students.html"><i class="fa-solid fa-users"></i> Students</a></li>
+      <li><a class="active" href="messages.html"><i class="fa-regular fa-comment-dots"></i> Messages</a></li>
+      <li><a href="companies.html"><i class="fa-solid fa-building"></i> Companies</a></li>
+      <li><a href="analytics.html"><i class="fa-solid fa-chart-column"></i> Analytics</a></li>
+      <li><a href="settings.html"><i class="fa-solid fa-gear"></i> Settings</a></li>
+    </ul>
+    <div class="profile">
+      <img src="./assets/images/user.avif" alt="officer" />
+      <div>
+        <p id="sidebarName">User</p>
+        <span id="sidebarRole">Role</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main-content">
+    <nav class="navbar">
+      <button style="background:none;border:none;">
+        <div class="hamburger" id="humburgerBtn"><i class="fa-solid fa-bars"></i></div>
+      </button>
+   
+    <div class="nav-icons">
+          <a class="active" href="messages.html" <i class="fa-regular fa-bell"></i></a>
+          <a href="settings.html" <i class="fa-regular fa-sun"></i></a>
+          <i class="fa-solid fa-right-from-bracket" id="logoutBtn" title="Logout" style="cursor:pointer"></i>
+        </div>
+
+    </nav>
+
+    <div class="page-content">
+      <div class="messages-layout">
+
+        <!-- LEFT PANEL -->
+        <div class="left-panel">
+          <div class="left-panel-header">
+            <h3>Messages</h3>
+            <div class="tab-bar">
+              <button class="tab-btn active" id="tabChat" onclick="switchTab('chat')">
+                <i class="fa-regular fa-comment-dots"></i> Chats
+              </button>
+              <button class="tab-btn" id="tabAnn" onclick="switchTab('announcements')">
+                <i class="fa-solid fa-bullhorn"></i> Board
+              </button>
+            </div>
+            <input class="search-input" type="text" placeholder="Search..." id="searchInput" oninput="filterList()" />
+          </div>
+
+          <!-- Chat List -->
+          <div class="contact-list" id="chatList"></div>
+
+          <!-- Announcement List -->
+          <div class="contact-list" id="annList" style="display:none; padding:8px;"></div>
+        </div>
+
+        <!-- RIGHT PANEL -->
+        <div class="right-panel" id="rightPanel">
+          <div class="empty-state">
+            <i class="fa-regular fa-comment-dots"></i>
+            <p>Select a chat or announcement</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div id="toast-container"></div>
+
+<!-- New Announcement Modal -->
+<div class="modal-overlay" id="annModal">
+  <div class="modal">
+    <h3><i class="fa-solid fa-bullhorn" style="color:#4ade80;margin-right:8px"></i>New Announcement</h3>
+    <label>Title</label>
+    <input type="text" id="annTitle" placeholder="e.g. TCS Drive on July 20th" />
+    <label>Message</label>
+    <textarea id="annBody" placeholder="Write your announcement here..."></textarea>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-post" onclick="postAnnouncement()">Post</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ── Auth ──
+  const currentUser = JSON.parse(localStorage.getItem("cc_current_user"));
+  if (!currentUser) window.location.href = "login.html";
+  const isTeacher = currentUser?.role === "teacher";
+  document.getElementById("sidebarName").textContent = currentUser.name;
+  document.getElementById("sidebarRole").textContent = isTeacher ? "Placement Officer" : "Student";
+
+  // ── Avatar color helper ──
+  const colors = ["#4ade80","#60a5fa","#f472b6","#fb923c","#a78bfa","#fbbf24","#34d399","#f87171"];
+  function avatarColor(name) {
+    let h = 0;
+    for (let c of name) h += c.charCodeAt(0);
+    return colors[h % colors.length];
+  }
+  function initials(name) {
+    return name.split(" ").map(w => w[0]).join("").substring(0,2).toUpperCase();
+  }
+  function timeStr(ts) {
+    const d = new Date(ts);
+    return d.toLocaleTimeString([], { hour:"2-digit", minute:"2-digit" });
+  }
+  function dateStr(ts) {
+    const d = new Date(ts);
+    const today = new Date();
+    if (d.toDateString() === today.toDateString()) return "Today";
+    const yes = new Date(); yes.setDate(yes.getDate()-1);
+    if (d.toDateString() === yes.toDateString()) return "Yesterday";
+    return d.toLocaleDateString();
+  }
+
+  // ── Data ──
+  const allStudents = JSON.parse(localStorage.getItem("students")) || [];
+  let contacts = [];
+
+  // Shared contact ID convention:
+  // Student's id = their email (from registration) or name
+  // Teacher's id = "teacher@cc.com" (fixed)
+  const TEACHER_ID = "teacher@cc.com";
+
+  if (isTeacher) {
+    contacts = allStudents.length > 0
+      ? allStudents.map(s => ({ id: s.email || s.name, name: s.name, role: "Student" }))
+      : [
+          { id:"aarav@cc.com",  name:"Aarav Shah",   role:"Student" },
+          { id:"priya@cc.com",  name:"Priya Mehta",  role:"Student" },
+          { id:"rohit@cc.com",  name:"Rohit Kumar",  role:"Student" },
+          { id:"sneha@cc.com",  name:"Sneha Patil",  role:"Student" },
+          { id:"amit@cc.com",   name:"Amit Joshi",   role:"Student" },
+        ];
+  } else {
+    // Student always talks to teacher via fixed ID
+    contacts = [{ id: TEACHER_ID, name:"Placement Officer", role:"Teacher" }];
+  }
+
+  // ── Messages Storage ──
+  // Shared key: always sort the two IDs so both sides use same key
+  // Teacher's self-ID is always TEACHER_ID; student's self-ID is their email or name
+  function myId() {
+    if (isTeacher) return "teacher@cc.com";
+    return currentUser.email || currentUser.name;
+  }
+  function chatKey(contactId) {
+    const ids = [myId(), contactId].sort();
+    return "cc_msgs_" + ids[0] + "__" + ids[1];
+  }
+  function getMessages(contactId) {
+    return JSON.parse(localStorage.getItem(chatKey(contactId))) || [];
+  }
+  function saveMessages(contactId, msgs) {
+    localStorage.setItem(chatKey(contactId), JSON.stringify(msgs));
+  }
+
+  // ── Unread Count Tracking ──
+  // Key: "cc_unread_for_{myId}_from_{contactId}"
+  // Sender sets it for receiver; receiver reads and clears it
+  function getUnread(contactId) {
+    const key = "cc_unread_for_" + myId() + "_from_" + contactId;
+    return parseInt(localStorage.getItem(key) || "0");
+  }
+  function clearUnread(contactId) {
+    const key = "cc_unread_for_" + myId() + "_from_" + contactId;
+    localStorage.removeItem(key);
+  }
+  // Announcement unread
+  function getAnnUnreadKey() { return "cc_ann_unread_" + myId(); }
+  function getAnnUnread() { return parseInt(localStorage.getItem(getAnnUnreadKey()) || "0"); }
+  function addAnnUnread() {
+    // Add for everyone except the poster (teacher)
+    // Since student reads it, store under student's key
+    // We store under a global key; student clears on open
+    localStorage.setItem("cc_ann_unread_student", getAnnUnreadStudent() + 1);
+  }
+  function getAnnUnreadStudent() { return parseInt(localStorage.getItem("cc_ann_unread_student") || "0"); }
+  function clearAnnUnread() {
+    if (!isTeacher) localStorage.removeItem("cc_ann_unread_student");
+  }
+  function getAnnUnreadDisplay() {
+    // Teacher posted it — no badge for teacher; students see badge
+    if (isTeacher) return 0;
+    return getAnnUnreadStudent();
+  }
+
+  // ── Announcements Storage ──
+  function getAnnouncements() {
+    return JSON.parse(localStorage.getItem("cc_announcements")) || getSampleAnn();
+  }
+  function saveAnnouncements(arr) {
+    localStorage.setItem("cc_announcements", JSON.stringify(arr));
+  }
+  function getSampleAnn() {
+    return [
+      {
+        id: "ann1",
+        title: "TCS Drive – July 20th",
+        body: "TCS is conducting an off-campus placement drive on July 20th. All eligible students with 60%+ aggregate are requested to register by July 15th.\n\nVenue: Main Auditorium, 10:00 AM\n\nBring: Updated resume, 2 passport photos, all marksheets.",
+        time: Date.now() - 86400000,
+        author: "Placement Officer"
+      },
+      {
+        id: "ann2",
+        title: "Resume Submission Deadline",
+        body: "All students must submit their updated resumes to the placement cell by this Friday. Late submissions will not be accepted.\n\nFormat: PDF only, file name should be YourName_Resume.pdf",
+        time: Date.now() - 172800000,
+        author: "Placement Officer"
+      },
+      {
+        id: "ann3",
+        title: "Mock Interview Sessions",
+        body: "Mock interview sessions are scheduled for next week. This is a great opportunity to practice before actual placement drives.\n\nRegistration link will be shared on the WhatsApp group.",
+        time: Date.now() - 259200000,
+        author: "Placement Officer"
+      }
+    ];
+  }
+
+  // ── Tabs ──
+  let currentTab = "chat";
+  function switchTab(tab) {
+    currentTab = tab;
+    document.getElementById("tabChat").classList.toggle("active", tab === "chat");
+    document.getElementById("tabAnn").classList.toggle("active", tab === "announcements");
+    document.getElementById("chatList").style.display = tab === "chat" ? "block" : "none";
+    document.getElementById("annList").style.display  = tab === "announcements" ? "block" : "none";
+    document.getElementById("searchInput").placeholder = tab === "chat" ? "Search contacts..." : "Search announcements...";
+    if (tab === "announcements") clearAnnUnread();
+    updateTabBadges();
+    filterList();
+    document.getElementById("rightPanel").innerHTML = `
+      <div class="empty-state">
+        <i class="fa-regular fa-comment-dots"></i>
+        <p>Select a ${tab === "chat" ? "contact" : "announcement"}</p>
+      </div>`;
+  }
+
+  function updateTabBadges() {
+    const annUnread = getAnnUnreadDisplay();
+    const tabAnn = document.getElementById("tabAnn");
+    const existing = tabAnn.querySelector(".tab-unread");
+    if (existing) existing.remove();
+    if (annUnread > 0) {
+      tabAnn.innerHTML = `<i class="fa-solid fa-bullhorn"></i> Board <span class="tab-unread">${annUnread}</span>`;
+    } else {
+      tabAnn.innerHTML = `<i class="fa-solid fa-bullhorn"></i> Board`;
+    }
+  }
+
+  function filterList() {
+    const q = document.getElementById("searchInput").value.toLowerCase();
+    if (currentTab === "chat") renderChatList(q);
+    else renderAnnList(q);
+  }
+
+  // ── Render Chat List ──
+  let activeContact = null;
+  function renderChatList(filter = "") {
+    const list = document.getElementById("chatList");
+    list.innerHTML = "";
+    contacts.filter(c => c.name.toLowerCase().includes(filter)).forEach(c => {
+      const msgs = getMessages(c.id);
+      const last = msgs[msgs.length-1];
+      const unread = getUnread(c.id);
+      const div = document.createElement("div");
+      div.className = "contact-item" + (activeContact?.id === c.id ? " active" : "");
+      div.innerHTML = `
+        <div class="contact-avatar" style="background:${avatarColor(c.name)};color:#000">${initials(c.name)}</div>
+        <div class="contact-info">
+          <div class="contact-name">${c.name}</div>
+          <div class="contact-preview" style="${unread ? 'color:#ddd;font-weight:600' : ''}">${last ? last.text : "No messages yet"}</div>
+        </div>
+        ${unread ? `<div class="unread-badge">${unread > 99 ? '99+' : unread}</div>` : ''}
+      `;
+      div.onclick = () => openChat(c);
+      list.appendChild(div);
+    });
+  }
+
+  // ── Open Chat ──
+  function openChat(contact) {
+    activeContact = contact;
+    clearUnread(contact.id);  // mark as read
+    renderChatList();
+    const panel = document.getElementById("rightPanel");
+    panel.innerHTML = `
+      <div class="chat-header">
+        <div class="chat-header-avatar" style="background:${avatarColor(contact.name)};color:#000">${initials(contact.name)}</div>
+        <div class="chat-header-info">
+          <h4>${contact.name}</h4>
+          <span>${contact.role}</span>
+        </div>
+        <div class="chat-header-actions">
+          <i class="fa-solid fa-trash" title="Clear chat" onclick="clearChat('${contact.id}')"></i>
+        </div>
+      </div>
+      <div class="messages-area" id="msgArea"></div>
+      <div class="input-area">
+        <textarea class="msg-input" id="msgInput" placeholder="Type a message..." rows="1"
+          onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMessage('${contact.id}')}"
+          oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px'"></textarea>
+        <button class="send-btn" onclick="sendMessage('${contact.id}')">
+          <i class="fa-solid fa-paper-plane"></i>
+        </button>
+      </div>
+    `;
+    renderMessages(contact.id);
+  }
+
+  function renderMessages(contactId) {
+    const area = document.getElementById("msgArea");
+    if (!area) return;
+    const msgs = getMessages(contactId);
+    area.innerHTML = "";
+    let lastDate = "";
+    msgs.forEach(m => {
+      const d = dateStr(m.time);
+      if (d !== lastDate) {
+        lastDate = d;
+        const div = document.createElement("div");
+        div.className = "date-divider";
+        div.textContent = d;
+        area.appendChild(div);
+      }
+      const isSent = m.sender === currentUser.name;
+      const row = document.createElement("div");
+      row.className = "bubble-row " + (isSent ? "sent" : "received");
+      row.innerHTML = `
+        ${!isSent ? `<div class="bubble-avatar" style="background:${avatarColor(m.sender)};color:#000">${initials(m.sender)}</div>` : ""}
+        <div>
+          <div class="bubble ${isSent ? "sent" : "received"}">${m.text.replace(/\n/g,"<br>")}</div>
+          <div class="bubble-time">${timeStr(m.time)}</div>
+        </div>
+        ${isSent ? `<div class="bubble-avatar" style="background:${avatarColor(m.sender)};color:#000">${initials(m.sender)}</div>` : ""}
+      `;
+      area.appendChild(row);
+    });
+    area.scrollTop = area.scrollHeight;
+  }
+
+  function sendMessage(contactId) {
+    const input = document.getElementById("msgInput");
+    const text = input.value.trim();
+    if (!text) return;
+    const msgs = getMessages(contactId);
+    msgs.push({ sender: currentUser.name, text, time: Date.now() });
+    saveMessages(contactId, msgs);
+    input.value = "";
+    input.style.height = "auto";
+    renderMessages(contactId);
+    // Unread badge sirf RECEIVER ke liye — sender ke liye nahi
+    // Store unread against the receiver's perspective key
+    const receiverUnreadKey = "cc_unread_for_" + contactId + "_from_" + myId();
+    const cur = parseInt(localStorage.getItem(receiverUnreadKey) || "0");
+    localStorage.setItem(receiverUnreadKey, cur + 1);
+    renderChatList();
+    showToast(currentUser.name, text, "msg");
+  }
+
+  function clearChat(contactId) {
+    if (!confirm("Clear this chat?")) return;
+    localStorage.removeItem("cc_msgs_" + contactId);
+    renderMessages(contactId);
+    renderChatList();
+  }
+
+  // ── Render Announcement List ──
+  let activeAnn = null;
+  function renderAnnList(filter = "") {
+    const list = document.getElementById("annList");
+    list.innerHTML = "";
+
+    if (isTeacher) {
+      const btn = document.createElement("button");
+      btn.className = "new-ann-btn";
+      btn.innerHTML = `<i class="fa-solid fa-plus"></i> New Announcement`;
+      btn.onclick = () => document.getElementById("annModal").classList.add("open");
+      list.appendChild(btn);
+    }
+
+    const anns = getAnnouncements().filter(a =>
+      a.title.toLowerCase().includes(filter) || a.body.toLowerCase().includes(filter)
+    );
+    anns.forEach(a => {
+      const div = document.createElement("div");
+      div.className = "announcement-item" + (activeAnn?.id === a.id ? " active" : "");
+      div.innerHTML = `
+        <div class="ann-title">${a.title}</div>
+        <div class="ann-preview">${a.body}</div>
+        <div class="ann-time">${dateStr(a.time)} · ${a.author}</div>
+      `;
+      div.onclick = () => openAnnouncement(a);
+      list.appendChild(div);
+    });
+  }
+
+  function openAnnouncement(ann) {
+    activeAnn = ann;
+    renderAnnList(document.getElementById("searchInput").value.toLowerCase());
+    const panel = document.getElementById("rightPanel");
+    panel.innerHTML = `
+      <div class="ann-view">
+        <h2>${ann.title}</h2>
+        <div class="ann-meta">
+          <i class="fa-solid fa-bullhorn" style="color:#4ade80;margin-right:6px"></i>
+          ${ann.author} &nbsp;·&nbsp; ${dateStr(ann.time)} at ${timeStr(ann.time)}
+          ${isTeacher ? `<span style="float:right;cursor:pointer;color:#f87171" onclick="deleteAnn('${ann.id}')"><i class="fa-solid fa-trash"></i> Delete</span>` : ""}
+        </div>
+        <div class="ann-body">${ann.body.replace(/\n/g,"<br>")}</div>
+      </div>
+    `;
+  }
+
+  function deleteAnn(id) {
+    if (!confirm("Delete this announcement?")) return;
+    const anns = getAnnouncements().filter(a => a.id !== id);
+    saveAnnouncements(anns);
+    activeAnn = null;
+    renderAnnList();
+    document.getElementById("rightPanel").innerHTML = `
+      <div class="empty-state">
+        <i class="fa-regular fa-comment-dots"></i>
+        <p>Select an announcement</p>
+      </div>`;
+  }
+
+  // ── New Announcement Modal ──
+  function closeModal() {
+    document.getElementById("annModal").classList.remove("open");
+    document.getElementById("annTitle").value = "";
+    document.getElementById("annBody").value = "";
+  }
+  function postAnnouncement() {
+    const title = document.getElementById("annTitle").value.trim();
+    const body  = document.getElementById("annBody").value.trim();
+    if (!title || !body) { alert("Please fill both fields."); return; }
+    const anns = getAnnouncements();
+    anns.unshift({ id:"ann_"+Date.now(), title, body, time: Date.now(), author: currentUser.name });
+    saveAnnouncements(anns);
+    addAnnUnread();
+    closeModal();
+    renderAnnList();
+    updateTabBadges();
+    showToast("📢 " + currentUser.name, title, "ann");
+  }
+
+  // ── Sidebar ──
+  const sidebar = document.querySelector(".sidebar");
+  document.getElementById("humburgerBtn").addEventListener("click", () => sidebar.classList.toggle("open"));
+  document.getElementById("closeBtn").addEventListener("click", () => sidebar.classList.remove("open"));
+  document.addEventListener("click", e => {
+    if (!sidebar.contains(e.target) && !document.getElementById("humburgerBtn").contains(e.target))
+      sidebar.classList.remove("open");
+  });
+  document.getElementById("logoutBtn").addEventListener("click", () => {
+    localStorage.removeItem("cc_current_user");
+    window.location.href = "login.html";
+  });
+
+  // ── Toast Notifications ──
+  function showToast(name, text, type = "msg") {
+    const container = document.getElementById("toast-container");
+    const toast = document.createElement("div");
+    toast.className = "toast" + (type === "ann" ? " ann" : "");
+    const bg = avatarColor(name);
+    const icon = type === "ann"
+      ? `<i class="fa-solid fa-bullhorn" style="color:#fbbf24;font-size:14px;flex-shrink:0"></i>`
+      : `<i class="fa-solid fa-message" style="color:#4ade80;font-size:14px;flex-shrink:0"></i>`;
+    toast.innerHTML = `
+      <div class="toast-avatar" style="background:${bg}">${initials(name)}</div>
+      <div class="toast-body">
+        <div class="toast-name">${name}</div>
+        <div class="toast-text">${text}</div>
+      </div>
+      ${icon}
+      <span class="toast-close" onclick="dismissToast(this.parentElement)"><i class="fa-solid fa-xmark"></i></span>
+    `;
+    container.appendChild(toast);
+    // Auto dismiss after 4s
+    setTimeout(() => dismissToast(toast), 4000);
+  }
+  function dismissToast(toast) {
+    if (!toast || toast.classList.contains("hide")) return;
+    toast.classList.add("hide");
+    setTimeout(() => toast.remove(), 300);
+  }
+
+  // ── Init ──
+  renderChatList();
+  updateTabBadges();
+</script>
+</body>
+</html>
